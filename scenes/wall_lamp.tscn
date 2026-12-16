@@ -17,7 +17,7 @@ emission_enabled = true
 emission = Color(1, 0.7019608, 0.41960785, 1)
 emission_energy_multiplier = 0.4
 
-[node name="Wall_lamp" type="StaticBody3D" unique_id=672236050 node_paths=PackedStringArray("sound") groups=["interactable"]]
+[node name="Wall_lamp" type="StaticBody3D" unique_id=672236050 node_paths=PackedStringArray("sound") groups=["interactable", "wall_lamp"]]
 script = ExtResource("1_pglon")
 prompt = "light"
 sound = NodePath("Sound")

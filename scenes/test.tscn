@@ -185,11 +185,9 @@ required_switches = 2
 
 [node name="key" parent="." unique_id=492280366 instance=ExtResource("6_lpvoh")]
 transform = Transform3D(0.25166395, 0, 0.9678147, 0, 1, 0, -0.9678147, 0, 0.25166395, -5.657917, 0.8564913, -2.2692347)
-pickup_sound = null
 
 [node name="fuse" parent="." unique_id=185651309 instance=ExtResource("7_at5dv")]
 transform = Transform3D(-0.03438747, -0.120012805, 0.9921767, -0.9376887, 0.34734666, 0.009515742, -0.34577113, -0.93002546, -0.124478996, -31.452227, 0.9771012, -40.392727)
-pickup_sound = null
 
 [node name="note" parent="." unique_id=3738516 instance=ExtResource("8_jcd4p")]
 transform = Transform3D(6.519241e-08, -0.36812454, 0.9297765, -1, 4.371139e-08, 8.742278e-08, -7.282429e-08, -0.9297765, -0.36812454, 13.03451, 1.5163262, 11.898393)

@@ -5,7 +5,7 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/sfx/pickup_key.ogg" id="3_snd"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_fttkb"]
-size = Vector3(0.22982788, 0.14413452, 0.14562988)
+size = Vector3(0.33, 0.13, 0.205)
 
 [node name="key" type="StaticBody3D" unique_id=492280366 groups=["interactable"]]
 script = ExtResource("1_yk2u2")
@@ -14,7 +14,7 @@ thought_text = "A key. Heavy, and cold."
 pickup_sound = ExtResource("3_snd")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=667440338]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.047470093, 0.0075531006, 0.0053100586)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.075, 0.035, 0.0475)
 shape = SubResource("BoxShape3D_fttkb")
 
 [node name="key" parent="." unique_id=442167099 instance=ExtResource("2_fttkb")]

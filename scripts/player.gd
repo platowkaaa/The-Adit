@@ -19,6 +19,7 @@ extends CharacterBody3D
 @onready var ray: RayCast3D = $head/RayCast3D
 @onready var camera: Camera3D = $head/Camera3D
 @onready var prompt_label: Label = $CanvasLayer/Interact/PromptLabel
+@onready var pointer: Control = $CanvasLayer/Interact/Pointer
 @onready var note_panel: Control = $CanvasLayer/NotePanel
 @onready var blackout: ColorRect = $CanvasLayer/Blackout 
 @onready var lamp: Node3D = $head/Lamp
@@ -38,6 +39,8 @@ extends CharacterBody3D
 @onready var scream: AudioStreamPlayer = $Scream
 @onready var flash: ColorRect = $CanvasLayer/Flash
 @onready var run_label: Label = $CanvasLayer/RunLabel
+@onready var loading_label: Label = $CanvasLayer/LoadingLabel
+@onready var warmup: Node = $Warmup
 @onready var pause_menu: Control = $CanvasLayer/PauseMenu
 @onready var continue_button: Button = $CanvasLayer/PauseMenu/paper/VBoxContainer/ContinueButton
 @onready var quit_button: Button = $CanvasLayer/PauseMenu/paper/VBoxContainer/QuitButton
@@ -62,6 +65,12 @@ var lamp_base_pos: Vector3
 var lamp_probe := SphereShape3D.new()
  
 var current_target: Node = null
+
+# --- Точка-прицел: видна только рядом с предметом ---
+const POINTER_RANGE: float = 3.0
+const POINTER_VIEW_DOT: float = 0.7  # примерно 45 градусов от центра взгляда
+const POINTER_ALPHA_NEAR: float = 0.3
+const POINTER_ALPHA_TARGET: float = 0.85
  
 # Служебное для покачивания.
 var head_base_y: float = 0.0
@@ -117,12 +126,28 @@ func _ready() -> void:
 func _play_intro() -> void:
 	in_cutscene = true
 	_apply_state()
+	await _warm_up()
 	await get_tree().create_timer(1.0, false).timeout
 	for line in intro_lines:
 		Story.say(line)
 		await get_tree().create_timer(3.6, false).timeout
 	in_cutscene = false
 	_apply_state()
+
+func _warm_up() -> void:
+	blackout.modulate.a = 1.0
+	blackout.visible = true
+	loading_label.visible = true
+	run_label.visible = true  # под чёрным экраном: крупные буквы тоже готовятся заранее
+	await get_tree().process_frame
+	await warmup.run()
+	run_label.visible = false
+	loading_label.visible = false
+
+	var fade := create_tween()
+	fade.tween_property(blackout, "modulate:a", 0.0, 1.0)
+	fade.tween_callback(blackout.hide)
+
 
 func _play_ending() -> void:
 	chase_music.stop()
@@ -285,6 +310,7 @@ func _apply_state() -> void:
 		
 	if is_busy():
 		prompt_label.visible = false
+		pointer.modulate.a = 0.0
  
  
 func add_item(item: String) -> void:
@@ -339,6 +365,7 @@ func _process(delta: float) -> void:
 		return
 
 	_update_target()
+	_update_pointer(delta)
 	_update_head_bob(delta)
 	_update_camera_shake(delta)
  
@@ -353,6 +380,35 @@ func _update_target() -> void:
 		prompt_label.visible = false
  
  
+func _update_pointer(delta: float) -> void:
+	var alpha := 0.0
+	if current_target != null:
+		alpha = POINTER_ALPHA_TARGET
+	elif _is_item_near():
+		alpha = POINTER_ALPHA_NEAR
+	pointer.modulate.a = lerp(pointer.modulate.a, alpha, 1.0 - exp(-delta * 10.0))
+
+
+func _is_item_near() -> bool:
+	var eye := camera.global_position
+	var forward := -camera.global_transform.basis.z
+	for item in get_tree().get_nodes_in_group("interactable"):
+		var shape := item.get_node_or_null("CollisionShape3D") as CollisionShape3D
+		if shape == null:
+			continue
+		var to_item := shape.global_position - eye
+		if to_item.length() > POINTER_RANGE or forward.dot(to_item.normalized()) < POINTER_VIEW_DOT:
+			continue
+
+		# За стеной не считается, иначе точка выдаст предмет раньше времени.
+		var query := PhysicsRayQueryParameters3D.create(eye, shape.global_position)
+		query.exclude = [get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty() or hit.collider == item:
+			return true
+	return false
+
+
 func _find_target() -> Node:
 	if not ray.is_colliding():
 		return null
